@@ -1,6 +1,6 @@
 {
   "name": "opencode-go-usage-limits",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TUI-only OpenCode plugin that shows OpenCode Go rolling, weekly, and monthly usage limits in the session sidebar.",
   "keywords": [
     "opencode",
