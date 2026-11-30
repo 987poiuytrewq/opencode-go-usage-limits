@@ -1,4 +1,4 @@
-.PHONY: install format-check typecheck test test-unit test-integration test-e2e ci ci-tools verify-version e2e-debug demo
+.PHONY: install format-check typecheck test test-unit test-integration build-tui test-e2e test-e2e-packed ci ci-tools verify-version e2e-debug demo
 
 BUN ?= bun
 OPENCODE_BIN ?= opencode
@@ -6,6 +6,11 @@ OPENCODE_VERSION ?=
 
 install:
 	$(BUN) install --frozen-lockfile
+
+# Build the bundle the package exports. E2E tests load the package through its
+# ./tui export, so they need this to exist.
+build-tui:
+	$(BUN) run build:tui
 
 format-check:
 	$(BUN) fmt --check package.json tsconfig.json bunfig.toml .github/workflows/ci.yml .github/workflows/release.yml src test demo
@@ -26,11 +31,19 @@ test-integration:
 
 # Opt-in: requires tmux and a real OpenCode binary. Uses an isolated HOME/XDG
 # tree and a private tmux socket, so it never touches developer state.
-test-e2e:
+test-e2e: build-tui
 	@command -v tmux >/dev/null || { echo "tmux is required for E2E tests" >&2; exit 1; }
 	@command -v "$(OPENCODE_BIN)" >/dev/null || { echo "OpenCode binary not found: $(OPENCODE_BIN)" >&2; exit 1; }
 	@test -d node_modules || { echo "Run 'make install' before E2E tests" >&2; exit 1; }
 	E2E=1 OPENCODE_BIN="$(OPENCODE_BIN)" $(BUN) test test/e2e
+
+# Opt-in: installs the real `npm pack` tarball into OpenCode's npm cache (via a
+# local registry) and checks the plugin still loads. Needs network access.
+test-e2e-packed: build-tui
+	@command -v tmux >/dev/null || { echo "tmux is required for E2E tests" >&2; exit 1; }
+	@command -v "$(OPENCODE_BIN)" >/dev/null || { echo "OpenCode binary not found: $(OPENCODE_BIN)" >&2; exit 1; }
+	@test -d node_modules || { echo "Run 'make install' before E2E tests" >&2; exit 1; }
+	E2E=1 PACKED_E2E=1 OPENCODE_BIN="$(OPENCODE_BIN)" $(BUN) test test/e2e/packed-install.test.ts
 
 test: format-check typecheck test-unit test-integration
 

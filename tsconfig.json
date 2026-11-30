@@ -12,6 +12,7 @@
     "types": ["bun-types"]
   },
   "include": [
+    "scripts/**/*.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
     "test/**/*.ts",

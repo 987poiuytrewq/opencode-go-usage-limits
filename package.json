@@ -22,16 +22,18 @@
   },
   "type": "module",
   "exports": {
-    "./tui": "./src/tui.tsx"
+    "./tui": "./dist/tui.js"
   },
   "files": [
-    "src/",
+    "dist/",
     "demo/expanded.svg",
     "demo/pace.svg",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
+    "build:tui": "bun run scripts/build-tui.ts",
+    "prepare": "bun run build:tui",
     "test": "make test",
     "test:unit": "make test-unit",
     "test:integration": "make test-integration",
