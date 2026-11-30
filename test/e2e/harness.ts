@@ -182,7 +182,12 @@ export class E2EHost {
     this.keep = process.env.E2E_KEEP === "1";
   }
 
-  static async create(): Promise<E2EHost> {
+  /**
+   * `plugins` overrides the registered plugin list. By default the checkout is
+   * registered by directory, which exercises the source tree. Pass `[]` to start
+   * with none and install the packed tarball through `opencode plugin add`.
+   */
+  static async create(options: { plugins?: unknown[] } = {}): Promise<E2EHost> {
     // Validate the checkout before creating the temporary tree so a host
     // limitation cannot leave an empty artifact directory behind.
     const plugin = pluginRoot();
@@ -204,7 +209,7 @@ export class E2EHost {
         JSON.stringify(
           {
             $schema: "https://opencode.ai/v2/cli.json",
-            plugins: [{ package: host.pluginRoot }],
+            plugins: options.plugins ?? [{ package: host.pluginRoot }],
             session: { sidebar: "auto" },
           },
           null,

@@ -78,6 +78,15 @@ jobs:
       - name: Ensure npm supports trusted publishing
         run: npm install --global npm@latest
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      # `npm publish` runs the prepare script, which builds dist/tui.js.
+      - name: Install package build dependencies
+        run: bun install --frozen-lockfile
+
       - name: Check whether version is already published
         id: published
         run: |
